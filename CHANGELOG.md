@@ -5,6 +5,20 @@ nav_order: 3
 
 # Changelog
 
+## Rename — 2026-10-09
+
+- **Protocol renamed: Pitchain → Markinfo.** Protocol id `pitchain/1` → `markinfo/1`;
+  domain-separation tags (`/leaf`, `/node`, `/prev`, `/claim` prefixes), anchor payload
+  magic `PCH1` → `MKI1`, proof type `PitchainExistenceProof` → `MarkinfoExistenceProof`,
+  `@context` → `https://w3id.org/markinfo/v1`.
+- This **is** a wire change — the tags and the MAGIC are hashed / embedded, so per §10
+  the MAGIC was re-minted and **every conformance vector was regenerated** from the new
+  constants (tree roots, path hashes, payloads, witness anchor tx). No `pitchain/1`
+  proof was ever issued outside the frozen vectors, so nothing in the wild is invalidated.
+- Repo / spec site renamed: `adfoke/pitchain-protocol` → `adfoke/markinfo-protocol`
+  (site https://adfoke.github.io/markinfo-protocol/).
+- Service domain moves with the brand: pitchain.dev → **markinfo.xyz**.
+
 ## v1.0.2 — 2026-09-07
 
 - Correction to v1.0.1's §7.6: BIP144 field order is …outputs → **witness** →
@@ -23,7 +37,7 @@ nav_order: 3
 
 ## v1.0.0 — 2026-09-07
 
-- Initial normative spec: batch tree (§4), 45-byte `PCH1` anchor payload (§5),
+- Initial normative spec: batch tree (§4), 45-byte `MKI1` anchor payload (§5),
   proof document (§6), verification with failure classes
   `data/tree/anchor/inclusion/script` (§7).
 - Anchor-transaction script binding elevated to a protocol-level step (§7.3):

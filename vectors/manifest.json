@@ -1,8 +1,8 @@
 {
-  "name": "pitchain-vectors",
+  "name": "markinfo-vectors",
   "version": "1.1.0",
-  "protocol": "pitchain/1",
-  "spec": "protocol/SPEC.md (Pitchain Existence Proof Protocol v1.0)",
+  "protocol": "markinfo/1",
+  "spec": "protocol/SPEC.md (Markinfo Existence Proof Protocol v1.0)",
   "families": {
     "tree/n*.json": "聚合树：items(dataHash/leaf) + root + proofs[index/path/root]，n∈{1,2,3,4,5,7,8,9,16,17,33,100}",
     "anchor/payload.json": "45B 锚定载荷编解码与往返",

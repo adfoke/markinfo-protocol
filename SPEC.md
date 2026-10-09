@@ -1,14 +1,15 @@
 ---
-title: "Pitchain Existence Proof Protocol v1.0"
+title: "Markinfo Existence Proof Protocol v1.0"
 nav_order: 1
 ---
 
-# Pitchain Existence Proof Protocol — v1.0
+# Markinfo Existence Proof Protocol — v1.0
 
-Status: **NORMATIVE** · Protocol id: `pitchain/1` · Payload magic: `PCH1` · Date: 2026-09-07
-Repo: https://github.com/adfoke/pitchain-protocol · Spec site: https://adfoke.github.io/pitchain-protocol/
+Status: **NORMATIVE** · Protocol id: `markinfo/1` · Payload magic: `MKI1`
+Published: 2026-09-07 · Renamed (pitchain → markinfo, wire format re-minted): 2026-10-09
+Repo: https://github.com/adfoke/markinfo-protocol · Spec site: https://adfoke.github.io/markinfo-protocol/
 License: MIT · Companion artifacts: `proof.schema.json` (machine schema), `vectors/`
-(frozen conformance set), `conformance/pitchain_verify.py` (independent stdlib reference implementation).
+(frozen conformance set), `conformance/markinfo_verify.py` (independent stdlib reference implementation).
 
 The key words MUST, MUST NOT, REQUIRED, SHALL, SHALL NOT, SHOULD, MAY are to be
 interpreted as described in RFC 2119.
@@ -17,7 +18,7 @@ interpreted as described in RFC 2119.
 
 ## 1. Scope and trust model
 
-A pitchain proof asserts exactly one conclusion:
+A markinfo proof asserts exactly one conclusion:
 
 > Data whose canonical SHA-256 is `H` existed before the block at height `N`
 > (more precisely, before that block's median-time-past) was accepted by the
@@ -33,7 +34,7 @@ not prove authorship, content legality, or sub-block timestamping (see §9).
 - `SHA256d(x)` = `SHA256(SHA256(x))`.
 - All hashes in JSON are **lowercase hex in display byte order** (the way explorers
   print txids). Internal little-endian reversals happen ONLY inside SPV math (§7.4).
-- `a || b` = byte concatenation. `0x50434831` is the ASCII bytes `P C H 1`.
+- `a || b` = byte concatenation. `0x4d4b4931` is the ASCII bytes `M K I 1`.
 - Integers in payloads are big-endian unless stated otherwise.
 - `next_pow2(n)` = smallest power of two ≥ n.
 
@@ -53,9 +54,9 @@ into shared leaves by the issuer but MUST be accepted by verifiers.
 Domain-separated tagged double-hashes (BIP-340 style):
 
 ```
-TAG_L    = SHA256(UTF8("pitchain/1/leaf"))   = 68f9c79041f1ddd5...49a8  (full: vectors)
-TAG_P    = SHA256(UTF8("pitchain/1/node"))   = e36f84ec1034ff11...a5cf
-TAG_PREV = SHA256(UTF8("pitchain/1/prev"))   = 85bf41d83d04c98c...8284
+TAG_L    = SHA256(UTF8("markinfo/1/leaf"))   = 68f9c79041f1ddd5...49a8  (full: vectors)
+TAG_P    = SHA256(UTF8("markinfo/1/node"))   = e36f84ec1034ff11...a5cf
+TAG_PREV = SHA256(UTF8("markinfo/1/prev"))   = 85bf41d83d04c98c...8284
 
 leaf(i)      = SHA256d( TAG_L || L[i] )
 prevLeaf(r') = SHA256d( TAG_PREV || r' )      # optional slot 0: previous batch root
@@ -80,7 +81,7 @@ The on-chain commitment is a 45-byte OP_RETURN payload:
 
 | offset | len | field | value |
 |--------|-----|-------|-------|
-| 0 | 4 | MAGIC | `PCH1` (0x50434831) |
+| 0 | 4 | MAGIC | `MKI1` (0x4d4b4931) |
 | 4 | 1 | VERSION | `0x01` |
 | 5 | 8 | BATCH_ID | u64 **big-endian** |
 | 13 | 32 | ROOT | batch root `R`, internal order = display hex bytes (§2) |
@@ -97,12 +98,12 @@ issuers, OPTIONAL for verifiers in v1.
 
 ## 6. Proof document
 
-`pitchain-proof/v1`: a JSON object conforming to `proof.schema.json`. Normative fields:
+`markinfo-proof/v1`: a JSON object conforming to `proof.schema.json`. Normative fields:
 
 ```jsonc
 {
-  "@context": "https://w3id.org/pitchain/v1",
-  "type": "PitchainExistenceProof",
+  "@context": "https://w3id.org/markinfo/v1",
+  "type": "MarkinfoExistenceProof",
   "version": 1,
   "evidence": {
     "hash": "<H, §3>", "hashAlg": "sha256",
@@ -186,12 +187,12 @@ only from "before block N" backwards to the moment H existed).
 ## 10. Versioning
 
 A change to §4/§5/§7 semantics REQUIRES a new MAGIC (4 ASCII bytes) and protocol id
-(`pitchain/2`). Additive optional JSON fields MAY appear under the same version.
+(`markinfo/2`). Additive optional JSON fields MAY appear under the same version.
 Payload VERSION (1B) is reserved for non-breaking sub-versions only.
 
 ## 11. Conformance
 
-An implementation claiming `pitchain/1` verification MUST pass, unchanged, all files
+An implementation claiming `markinfo/1` verification MUST pass, unchanged, all files
 under `vectors/`:
 
 - `tree/n###.json` — items: `{src, dataHash, leaf}`; proofs: `{index, path, root}`.
@@ -205,9 +206,9 @@ under `vectors/`:
 
 Profiles: **verifier-basic** = crypto only; **verifier-full** = + script + inclusion;
 **issuer** = full + §5 construction + §4 ordering + rolling chain.
-Reference: `conformance/pitchain_verify.py` (stdlib Python, written against this
+Reference: `conformance/markinfo_verify.py` (stdlib Python, written against this
 document alone) passes 25/25; the TypeScript reference implementation
-(`@pitchain/core`, in the pitchain service repository) passes the same vector set.
+(`@markinfo/core`, in the markinfo service repository) passes the same vector set.
 
 ## 12. Chainpoint v2 mapping (interop appendix)
 

@@ -1,13 +1,13 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://w3id.org/pitchain/v1/proof.schema.json",
-  "title": "PitchainExistenceProof v1",
-  "description": "Normative document format for protocol pitchain/1 (SPEC.md §6). Unknown fields MUST be ignored by verifiers.",
+  "$id": "https://w3id.org/markinfo/v1/proof.schema.json",
+  "title": "MarkinfoExistenceProof v1",
+  "description": "Normative document format for protocol markinfo/1 (SPEC.md §6). Unknown fields MUST be ignored by verifiers.",
   "type": "object",
   "required": ["type", "version", "evidence", "leaf", "tree", "batch", "anchor"],
   "properties": {
-    "@context": { "const": "https://w3id.org/pitchain/v1" },
-    "type": { "const": "PitchainExistenceProof" },
+    "@context": { "const": "https://w3id.org/markinfo/v1" },
+    "type": { "const": "MarkinfoExistenceProof" },
     "version": { "const": 1 },
     "issuedAt": { "type": "string", "format": "date-time" },
     "evidence": {
@@ -54,7 +54,7 @@
         "network": { "enum": ["bitcoin", "testnet4", "signet"] },
         "txid": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
         "vout": { "type": "integer", "minimum": 0 },
-        "payload": { "type": "string", "pattern": "^5043483101[0-9a-f]{80}$", "description": "45B PCH1 payload hex (SPEC §5)" },
+        "payload": { "type": "string", "pattern": "^4d4b493101[0-9a-f]{80}$", "description": "45B MKI1 payload hex (SPEC §5)" },
         "blockHash": { "type": "string", "pattern": "^0000[0-9a-f]{60}$" },
         "height": { "type": "integer", "minimum": 0 },
         "merkleBranch": { "type": "array", "items": { "type": "string", "pattern": "^[0-9a-f]{64}$" } },

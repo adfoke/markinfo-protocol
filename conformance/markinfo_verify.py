@@ -1,14 +1,14 @@
 #!/usr/bin/env python3
 """
-Pitchain Existence Proof Protocol v1 —— 独立一致性验证器（纯 stdlib）
+Markinfo Existence Proof Protocol v1 —— 独立一致性验证器（纯 stdlib）
 
 本文件只依据 protocol/SPEC.md 的文字定义实现，不 import 本仓库任何 TS 代码、
-不读 @pitchain/core 的任何内部产物——这正是「第三方依规范独立实现」的自证样本。
+不读 @markinfo/core 的任何内部产物——这正是「第三方依规范独立实现」的自证样本。
 （写它之前最后再看一眼规范，别偷看 TS 实现细节。）
 
 用法:
-    python3 pitchain_verify.py                # 跑 vectors 全量一致性
-    python3 pitchain_verify.py --proof x.json --data <file> [--header-hex H] [--tx-hex T]
+    python3 markinfo_verify.py                # 跑 vectors 全量一致性
+    python3 markinfo_verify.py --proof x.json --data <file> [--header-hex H] [--tx-hex T]
 """
 from __future__ import annotations
 import hashlib
@@ -42,15 +42,15 @@ def unh(s: str) -> bytes:
 
 # ---------- 规范 §4：批次树 ----------
 def leaf(data_hash: bytes) -> bytes:
-    return sha256d(tag("pitchain/1/leaf") + data_hash)
+    return sha256d(tag("markinfo/1/leaf") + data_hash)
 
 
 def prev_leaf(prev_root: bytes) -> bytes:
-    return sha256d(tag("pitchain/1/prev") + prev_root)
+    return sha256d(tag("markinfo/1/prev") + prev_root)
 
 
 def node(a: bytes, b: bytes) -> bytes:
-    return sha256d(tag("pitchain/1/node") + a + b)
+    return sha256d(tag("markinfo/1/node") + a + b)
 
 
 def root_from_path(data_hash: str, index: int, leaf_count: int, path: list[str]) -> str:
@@ -68,7 +68,7 @@ def root_from_path(data_hash: str, index: int, leaf_count: int, path: list[str])
 
 
 # ---------- 规范 §5：锚定载荷 ----------
-MAGIC = b"PCH1"
+MAGIC = b"MKI1"
 VERSION = 1
 PAYLOAD_LEN = 45
 
@@ -180,7 +180,7 @@ def run_vectors() -> int:
     for f in sorted((V / "tree").glob("n*.json")):
         t = json.loads(f.read_text())
         total += 1
-        if hx(tag("pitchain/1/leaf")) != t["tagLeaf"] or hx(tag("pitchain/1/node")) != t["tagNode"]:
+        if hx(tag("markinfo/1/leaf")) != t["tagLeaf"] or hx(tag("markinfo/1/node")) != t["tagNode"]:
             fails.append(f"{t['id']}: tag mismatch"); continue
         for item in t["items"]:
             if leaf(unh(item["dataHash"])) != unh(item["leaf"]):
@@ -215,7 +215,7 @@ def run_vectors() -> int:
                 fails.append(f"{c['id']}: expect {want}, got {res}")
     for x in fails:
         print("✗", x)
-    print(f"pitchain-conformance: {total - len(fails)}/{total} 组断言通过" if not fails else f"{len(fails)} 处失败")
+    print(f"markinfo-conformance: {total - len(fails)}/{total} 组断言通过" if not fails else f"{len(fails)} 处失败")
     return 1 if fails else 0
 
 
