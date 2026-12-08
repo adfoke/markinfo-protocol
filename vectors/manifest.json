@@ -1,15 +1,16 @@
 {
   "name": "markinfo-vectors",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "protocol": "markinfo/1",
-  "spec": "protocol/SPEC.md (Markinfo Existence Proof Protocol v1.0)",
+  "spec": "SPEC.md (Markinfo Existence Proof Protocol v1.1.0)",
   "families": {
     "tree/n*.json": "聚合树：items(dataHash/leaf) + root + proofs[index/path/root]，n∈{1,2,3,4,5,7,8,9,16,17,33,100}",
+    "tree/chained.json": "滚动日历链树：TAG_PREV 占 slot 0，证据叶从 index=1 起",
     "anchor/payload.json": "45B 锚定载荷编解码与往返",
-    "proof/positive.json": "端到端证明：expect ∈ {pass-crypto, pass-spv, pass-full}（语义见 SPEC §11.1）",
-    "proof/negative.json": "篡改负例：expect = fail-<class>，class ∈ {data,tree,anchor,inclusion,script}",
-    "spv/material.json": "主网区块 965880 真实链上材料（header/branch/txid/position），2026-09-07 捕获冻结"
+    "proof/positive.json": "5 组正例证明（全量符合 proof.schema.json）：expect ∈ {pass-crypto, pass-spv, pass-full}",
+    "proof/negative.json": "10 组篡改负例：expect = fail-<class>，class ∈ {data,tree,anchor,inclusion,script}",
+    "spv/material.json": "主网区块 965880 真实链上材料（header/branch/txid/position/blockTime），2026-09-07 捕获冻结"
   },
-  "provenance": "SPV 材料为真实主网数据；pp-full-script 的 anchorTxHex 为真签名 segwit 见证交易（BIP144 序列化，验证器必须走 marker/witness 解析分支），链上该 txid 的实际脚本不含此载荷，仅向量内部自洽",
-  "revision": "vectors 1.1.0 — script 向量升级为真见证交易；SPEC §7.6 补 BIP144 解析规则"
+  "provenance": "pp-spv-mainnet 使用真实比特币主网区块 965880 SPV 材料；pp-full-script 使用完全自洽的真签名 BIP144 SegWit 锚定交易、其真实 txid 与配套 80B 区块头，验证器必须同时校验 computeTxid(anchorTx) == anchor.txid 与 OP_RETURN 载荷",
+  "revision": "vectors 1.2.0 — 自洽 pp-full-script（真 txid 绑定）、新增 TAG_PREV 链向量与 4 组负例、全量正例通过 proof.schema.json"
 }

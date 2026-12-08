@@ -6,7 +6,7 @@ nav_order: 0
 # markinfo-protocol
 
 The open standard for Bitcoin-anchored existence proofs. **Protocol id:**
-`markinfo/1` · **Status:** v1.0.0 (2026-09-07) · **License:** MIT
+`markinfo/1` · **Status:** v1.1.0 (2026-12-08) · **License:** MIT
 
 A markinfo proof says exactly one thing, honestly:
 
@@ -21,18 +21,20 @@ No tokens. No sidechains. No proprietary verifier. Just Bitcoin and hashes.
 |----------|------------|
 | writing a verifier | [SPEC.md](SPEC.md) → pass [vectors/](vectors/) → `python3 conformance/markinfo_verify.py` for a reference run |
 | writing an issuer | SPEC §4–§5 (tree + anchor payload) plus §6 (proof document) |
-| auditing an implementation | `vectors/proof/negative.json` — six canonical forgeries; each must be rejected with its named failure class |
+| auditing an implementation | `vectors/proof/negative.json` — ten canonical forgeries; each must be rejected with its named failure class |
+| reading security audit | [AUDIT.md](AUDIT.md) — full v1.1.0 protocol audit & remediation notes |
 | rendering proofs pretty | [proof.schema.json](proof.schema.json) · raw JSON over HTTPS from any Pages URL under `/vectors/` |
 
 ## The deal
 
 This repository contains **everything needed to verify independently**:
 
-- `SPEC.md` — normative specification (English). Implementation-agnostic; byte-exact.
+- `SPEC.md` — normative specification (English, v1.1.0). Implementation-agnostic; byte-exact.
 - `proof.schema.json` — machine-readable proof document schema (JSON Schema 2020-12).
-- `vectors/` — frozen conformance vectors: 12 tree families, anchor payload
-  round-trips, and 10 end-to-end proofs (4 valid, 6 canonical forgeries), including
-  real mainnet block material (block 965880, captured 2026-09-07).
+- `vectors/` — frozen conformance vectors (v1.2.0): 13 tree families (12 standard + 1 `TAG_PREV` rolling-chain),
+  3 anchor payload round-trips, and 15 end-to-end proofs (5 valid, 10 canonical forgeries), including
+  real mainnet block material (block 965880, captured 2026-09-07) and a fully self-consistent BIP144
+  SegWit full-binding vector (`pp-full-script`).
 - `conformance/markinfo_verify.py` — an independent reference verifier in pure-stdlib
   Python, written from the spec text alone. If this passes, the spec is implementable
   without us.

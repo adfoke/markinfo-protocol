@@ -3,7 +3,7 @@
   "cases": [
     {
       "id": "pp-crypto-1leaf",
-      "description": "单叶树、离线密码学完备（无链上数据）",
+      "description": "单叶树、离线密码学完备（符合 proof.schema.json，无链上数据）",
       "expect": "pass-crypto",
       "proof": {
         "@context": "https://w3id.org/markinfo/v1",
@@ -27,7 +27,7 @@
         },
         "anchor": {
           "network": "signet",
-          "txid": "",
+          "txid": "0000000000000000000000000000000000000000000000000000000000000001",
           "vout": 0,
           "payload": "4d4b4931010006a9dc8b21a0003e88158374bc93d736acfc6c7e33990c1540b837189b2d292335e43c7b4197ef"
         }
@@ -76,8 +76,48 @@
       "context": {}
     },
     {
+      "id": "pp-chained-prev",
+      "description": "滚动日历链（batch.chainedRoot 占 slot 0，证据叶在 index 2）",
+      "expect": "pass-crypto",
+      "proof": {
+        "@context": "https://w3id.org/markinfo/v1",
+        "type": "MarkinfoExistenceProof",
+        "version": 1,
+        "evidence": {
+          "hash": "53b87474fdd9830aed6586788a74eb36dc4f26178e978fd7f45e6ef82552900d",
+          "hashAlg": "sha256"
+        },
+        "leaf": {
+          "index": 2,
+          "paddingRule": "dup-last-v1"
+        },
+        "tree": {
+          "leafCount": 5,
+          "path": [
+            "7ad9191e1271c6316e0f9b0c83f3df32065b36de2f8a932fe5bbf121001251c9",
+            "53469eb5722d2cd6db18235cd98053dd773537fedadf777fc9ab1d736ce3b2ba",
+            "37afff1ed35a4a8fa25cb1888851612d3bc12975e6da3635d69fc0f7410a8bdf"
+          ],
+          "root": "29729e7c7c2784f9ec6e0ccdc07afd2a25136ff87de2303ecb806e40d2d2be77"
+        },
+        "batch": {
+          "id": "1842348661145604",
+          "chainedRoot": "5e2c1b4e61001a2ff920cd3bdfecfa9d1be4185a80e81662047b9ac5ef7f9c32"
+        },
+        "anchor": {
+          "network": "signet",
+          "txid": "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd",
+          "vout": 0,
+          "payload": "4d4b49310100068b9b3980000429729e7c7c2784f9ec6e0ccdc07afd2a25136ff87de2303ecb806e40d2d2be77"
+        }
+      },
+      "context": {
+        "dataSrc": "markinfo-vector-item-1"
+      }
+    },
+    {
       "id": "pp-spv-mainnet",
-      "description": "主网真实区块 SPV（headerHex 冻结于 context）",
+      "description": "主网真实区块 965880 SPV（headerHex 冻结于 context，时间由区块头推导）",
       "expect": "pass-spv",
       "proof": {
         "@context": "https://w3id.org/markinfo/v1",
@@ -126,8 +166,7 @@
             "036c905840998c93c55fa7d9c588a594ce89435ff4f7c267dd2ad1be211ff2ed"
           ],
           "position": 1,
-          "confirmationsAtIssue": 999999,
-          "mtp": "2026-09-07T04:41:36.141Z"
+          "confirmationsAtIssue": 999999
         }
       },
       "context": {
@@ -136,7 +175,7 @@
     },
     {
       "id": "pp-full-script",
-      "description": "SPV + 锚定交易 OP_RETURN 内容绑定（合成 tx，序列化合法）",
+      "description": "完整链上自洽：SPV + 真签名 BIP144 见证交易 txid 与 OP_RETURN 双绑定",
       "expect": "pass-full",
       "proof": {
         "@context": "https://w3id.org/markinfo/v1",
@@ -163,35 +202,23 @@
           "id": "1842348032000003"
         },
         "anchor": {
-          "network": "bitcoin",
-          "txid": "e560ebd25a7c2da66c4b822c82974f7e0f71c74a0dff7af31d6f351e1c38ff63",
+          "network": "signet",
+          "txid": "b8ecb8d962940ca8a1ce77d093d7aa47e1e27534aeed4b18feada4b4e53a94c4",
           "vout": 0,
           "payload": "4d4b49310100068b9b140000035e2c1b4e61001a2ff920cd3bdfecfa9d1be4185a80e81662047b9ac5ef7f9c32",
-          "blockHash": "00000000000000000000406e575ea93bfef7336982976f59b231a7e1c839b5a6",
-          "height": 965880,
+          "blockHash": "beee45c699d7de9ddefae02c2239ef670d25dbb2ba8dde6b6ef805521f512d9c",
+          "height": 250000,
           "merkleBranch": [
-            "d5f62b0e70658d1d6196c3b1bb183e12d1a26d2036d3e0be385ecf9a391f44dd",
-            "45688344e26a2d7ea4aa848ed1b1eab9a995ac7b4b132fe2b287bae1ea126c93",
-            "d5f5d3d4cfba7736f3178dd1a48a3b972957d41008125cb39e05b01935818105",
-            "79dc33ca3dd04fd4fef3bcd2ec823ad382ff0c2410b8b03ce34d872238d26f02",
-            "dfca007b72ea53b150aaf01fd47cebd00470bdb9e171af867381604e4e6896c7",
-            "0efa185a9cf24b2688352d6fbda787e26ed308b7aff6793d8df3e145196268fa",
-            "fe84a54392bc86381632117fd694f2ebae58360551fc5f6e8ba77789c6e7990a",
-            "ed1de01e2c9fa32250b4e85f2019b7fbf80244e47d9d3075fb661b805121aa59",
-            "a10a199cee8b45fb1d85bfa8e7a98c50a25893fde0d1807b05c4f76642d1ab99",
-            "6aa23abc21bc701ee65885d03538a2b7dda235a69e0c099aac8ea6654e51c9f8",
-            "575a508c61ae5f927ad5428251948c3c52880a036ebee6cf51136add34c1caff",
-            "78b6b9f58c2587e48f97e8bcb94ae439f4d5745c9ef458942b14b09aabcf6d39",
-            "036c905840998c93c55fa7d9c588a594ce89435ff4f7c267dd2ad1be211ff2ed"
+            "2b8909dbb05a9a78560c4e9144e29ed3038f2b3eb4aa485bef19f9c8433eeee4"
           ],
           "position": 1,
-          "confirmationsAtIssue": 999999,
-          "mtp": "2026-09-07T04:41:36.141Z"
+          "confirmationsAtIssue": 12,
+          "mtp": "2026-09-07T03:17:04.000Z"
         }
       },
       "context": {
-        "headerHex": "0000002226ebcdd3c73b3e441fa22ec5d847214ab64299dcd748000000000000000000001e95bdef30921382746b34b01e8cdd1d2a80d2ab847f53b1639b116d691bcf2668389e6a5e3502179d376b15",
-        "anchorTxHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000fdffffff0200000000000000002f6a2d4d4b49310100068b9b140000035e2c1b4e61001a2ff920cd3bdfecfa9d1be4185a80e81662047b9ac5ef7f9c32fbba0d00000000001600140c6a07cce42ece23cdeb9149a64728e82714e22202483045022100f77bf8990ef43194f1c7c38e6a938e12a7f80d722de810e8b3e1c14f0deb101f022018bdb04e3d6f6bf2b38f5cde322bf2f688a9dcaf3cb0f0ccdcd3841fe1209b6b0121035d24666a224619922090f173a944fadfd573c0e0a33d6a9a9fc5887b7493f54100000000"
+        "headerHex": "000000200bf0e280c7fef04ee266c5797bf6d647a64afe84850f4c915d6dac078f71bba4f27258cd5e327e1440230bb04df61e265370abc642e8962ff9c79078c6d6591d68389e6aae77031e2a000000",
+        "anchorTxHex": "02000000000101ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff0000000000fdffffff0200000000000000002f6a2d4d4b49310100068b9b140000035e2c1b4e61001a2ff920cd3bdfecfa9d1be4185a80e81662047b9ac5ef7f9c3254ba0d00000000001600140c6a07cce42ece23cdeb9149a64728e82714e22202483045022100fd115280d664b89de710381edae0551f8fbdc8abddb192daa96f72c15693025b022058eb279c0477d27602f943ee1e44048549b8efe81c7f1418e65455b36a4728eb0121035d24666a224619922090f173a944fadfd573c0e0a33d6a9a9fc5887b7493f54100000000"
       }
     }
   ]

@@ -5,6 +5,36 @@ nav_order: 3
 
 # Changelog
 
+## v1.1.0 — 2026-12-08
+
+Security & conformance hardening under `markinfo/1` (no wire format or `MKI1` change; full details in [AUDIT.md](AUDIT.md)):
+
+- **Mandatory `txid(anchorTx) == anchor.txid` binding (§7.3, §7.6)**: verifiers MUST recompute
+  the non-witness BIP144 `txid` of `anchorTx` and verify it equals `anchor.txid` before accepting
+  `OP_RETURN` script binding.
+- **Time-bound semantics corrected (§1, §7.4–§7.5)**:
+  - Clarified BIP113 `GetMedianTimePast(N)` is the median of `[N .. max(0, N-10)]` (not "prior 11 blocks")
+    and lags real block time by ~1h, so it MUST NOT be used as an existence upper bound.
+  - Verifiers MUST derive `blockTimeISO` directly from the verified 80-byte block header (bytes 68–71 LE)
+    and conservative `timeUpperBoundISO = blockTime + 2h`, and prefer live `blockStatus` (`inBestChain`,
+    live confirmations) over untrusted JSON snapshots (`anchor.mtp`, `confirmationsAtIssue`).
+  - Offline crypto-only verification MUST return `PROVISIONAL` (`crypto-only`), never an unqualified `VALID`.
+- **Full Bitcoin `CompactSize` & pushdata parsing (§7.6)**: replaced 1-byte count shortcut with standard
+  Bitcoin `CompactSize`, `OP_PUSHDATA1/2/4`, strict slice bounds, witness traversal, and exact locktime end check.
+- **Script opcode & rolling-chain clarifications (§4, §5, §7.0)**:
+  - Fixed §5 opcode name `OP_PUSHDATA1(0x2d)` → `OP_PUSHBYTES_45(0x2d)`.
+  - Specified `TAG_PREV` / `batch.chainedRoot` slot-0 indexing (`leafCount = k_evidence + 1`, `leaf.index >= 1`).
+  - Required §7.0 structural checks on `type`, `version`, `hashAlg`, `paddingRule`; added optional `evidence.canonicalization`.
+  - Corrected §12 Chainpoint v2 claim (structural resemblance only; not verifier-compatible due to tagged double-SHA256)
+    and documented harmless `dup-last-v1` trailing-leaf metadata malleability in §13.
+- **Schema & Vectors v1.2.0**:
+  - `proof.schema.json`: relaxed `blockHash` regex to `^[0-9a-f]{64}$` (supports custom signet/regtest) and added optional `evidence.canonicalization`.
+  - Fixed `pp-crypto-1leaf` (`txid` now valid 64-hex, passing `proof.schema.json`) and `spv/material.json` `mtp` (integer seconds consistent with block 965880's header).
+  - Upgraded `pp-full-script` to a 100% self-consistent signed BIP144 SegWit tx + matching real `txid` + Merkle branch + 80B block header.
+  - Added `vectors/tree/chained.json`, positive `pp-chained-prev`, and 4 new negative vectors
+    (`fneg-script-txid`, `fneg-tree-index`, `fneg-chained-slot0`, `fneg-header-mismatch`) → **31 conformance assertions**.
+- **Reference verifier (`conformance/markinfo_verify.py`)**: updated to full v1.1.0 rules (31/31 + schema checks on all positive vectors).
+
 ## Rename — 2026-10-09
 
 - **Protocol renamed: Pitchain → Markinfo.** Protocol id `pitchain/1` → `markinfo/1`;
